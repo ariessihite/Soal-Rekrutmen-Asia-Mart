@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekrutmen Asia Mart</title>
+    <style>
+        /* ========================================================= */
+        /* CSS Umum untuk Seluruh Aplikasi (Desain Merah dan Cream) */
+        /* ========================================================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fbf0c0; /* Cream muda */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background-color: #fdf5e6; /* Cream */
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .page {
+            display: none;
+            width: 100%;
+            text-align: center;
+        }
+        .active-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1, h2 {
+            color: #c0392b; /* Merah tua */
+        }
+        h1 {
+            font-size: 2.5em;
+            text-transform: uppercase;
+        }
+        h2 {
+            font-size: 1.8em;
+            margin-top: 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #fff;
+            background-color: #e74c3c; /* Merah */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            margin: 10px;
+        }
+        .button:hover {
+            background-color: #c0392b; /* Merah tua */
+        }
+        .info-message {
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        /* Styling Khusus Formulir */
+        .form-group {
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="text"], input[type="date"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            color: #555;
+            background-color: #fff;
+        }
+        input[type="text"]:focus, input[type="date"]:focus, select:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 5px rgba(231, 76, 60, 0.5);
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            background-color: #fff;
+        }
+        .input-group span {
+            padding: 12px 15px;
+            background-color: #f4e8d3;
+            color: #555;
+            font-weight: bold;
+        }
+        .input-group input {
+            border: none;
+            flex-grow: 1;
+        }
+        #submit-button {
+            width: 100%;
+        }
+
+        /* Styling Khusus Tes */
+        #timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        .question-box {
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #fff;
+        }
+        .question-box p {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .options-list li {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border: 2px solid transparent;
+            text-align: left;
+        }
+        .options-list li:hover {
+            background-color: #e0e0e0;
+        }
+        .options-list li.selected {
+            border-color: #e74c3c;
+            background-color: #fcebeb;
+        }
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .navigation-buttons button {
+            background-color: #3498db;
+        }
+        #finishButton {
+            background-color: #e74c3c;
+            display: none; /* Disembunyikan secara default */
+        }
+        .result-box {
+            font-size: 1.2em;
+            line-height: 1.8;
+            text-align: left;
+            width: 100%;
+        }
+        .result-box p {
+            font-size: 1em;
+            margin: 5px 0;
+        }
+        .result-box p span {
+            font-weight: bold;
+        }
+
+        /* Modal Notifikasi */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-button:hover, .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        #unfinishedList {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        #unfinishedList li {
+            background-color: #c0392b;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="page active-page" id="welcomePage">
+            <h1>ASIA MART REKRUTMEN</h1>
+            <div id="greeting" class="info-message"></div>
+            <p class="info-message">Selamat Datang Di Rekrutmen Staff Asia Mart.</p>
+            <p class="info-message">Silakan Tekan Tombol Lanjut Untuk Masuk Ke Tahap Psikotes.</p>
+            <button class="button" onclick="showPage('formPage')">Lanjut</button>
+        </div>
+
+        <div class="page" id="formPage">
+            <h2>Formulir Pendaftaran</h2>
+            <form id="dataForm">
+                <div class="form-group">
+                    <label for="namaLengkap">Nama Lengkap</label>
+                    <input type="text" id="namaLengkap" name="namaLengkap" required>
+                </div>
+                <div class="form-group">
+                    <label for="noHp">Nomor HP</label>
+                    <input type="text" id="noHp" name="noHp" required>
+                </div>
+                <div class="form-group">
+                    <label for="tanggalLahir">Tanggal Lahir</label>
+                    <input type="date" id="tanggalLahir" name="tanggalLahir" required>
+                </div>
+                <div class="form-group">
+                    <label for="umur">Umur</label>
+                    <input type="text" id="umur" name="umur" readonly placeholder="Umur akan dihitung otomatis">
+                </div>
+                <div class="form-group">
+                    <label for="posisi">Posisi</label>
+                    <select id="posisi" name="posisi" required>
+                        <option value="" disabled selected>Pilih posisi</option>
+                        <option value="kasir">Staff Kasir</option>
+                        <option value="gudang">Staff Gudang</option>
+                        <option value="admin">Staff Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="gaji">Gaji Yang Diharapkan</label>
+                    <div class="input-group">
+                        <span>Rp</span>
+                        <input type="text" id="gaji" name="gaji" required>
+                    </div>
+                </div>
+                <button type="button" class="button" id="submit-button" onclick="validateAndStartQuiz()">Lanjut ke Tes</button>
+            </form>
+        </div>
+        
+        <div class="page" id="introPage">
+            <h1 id="testTitle">TES REKRUTMEN</h1>
+            <p class="info-message">
+                Tes akan terdiri dari 30 soal pilihan berganda dengan waktu pengerjaan 30 menit.
+                Waktu akan berjalan mundur setelah Anda menekan tombol Mulai Tes.
+            </p>
+            <button class="button" onclick="startQuiz()">Mulai Tes</button>
+        </div>
+
+        <div class="page" id="quizPage">
+            <div id="timer"></div>
+            <div id="questionNumber"></div>
+            <div class="question-box">
+                <p id="questionText"></p>
+                <ul class="options-list" id="optionsList"></ul>
+            </div>
+            <div class="navigation-buttons">
+                <button class="button" id="prevButton" onclick="prevQuestion()">Sebelumnya</button>
+                <button class="button" id="nextButton" onclick="nextQuestion()">Lanjut</button>
+            </div>
+            <button class="button" id="finishButton" onclick="finishQuiz()">Selesai</button>
+        </div>
+
+        <div class="page" id="resultPage">
+            <h2>Hasil Tes Anda</h2>
+            <div class="result-box">
+                <p>Nama Lengkap: <span id="resultNamaLengkap"></span></p>
+                <p>Nomor HP: <span id="resultNoHp"></span></p>
+                <p>Tanggal Lahir: <span id="resultTanggalLahir"></span></p>
+                <p>Umur: <span id="resultUmur"></span></p>
+                <p>Posisi: <span id="resultPosisi"></span></p>
+                <p>Gaji Yang Diharapkan: <span id="resultGaji"></span></p>
+                <p>Jawaban Benar: <span id="correctAnswers"></span> dari <span id="totalQuestions"></span></p>
+                <p>Nilai: <span id="finalScore"></span></p>
+                <p id="skillGudang" style="display:none;"></p>
+            </div>
+            <p class="info-message">Terima kasih telah mengikuti tes.</p>
+        </div>
+    </div>
+
+    <div id="unfinishedModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h3>Perhatian!</h3>
+            <p>Anda belum menjawab beberapa soal. Silakan lengkapi terlebih dahulu:</p>
+            <ul id="unfinishedList"></ul>
+            <p>Klik nomor soal di atas untuk kembali ke soal yang belum selesai.</p>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================================= */
+        /* LOGIKA JAVASCRIPT UNTUK SEMUA HALAMAN */
+        /* ========================================================= */
+        
+        // Bank Soal
+        // --- Bank Soal Matematika (disesuaikan per posisi) ---
+        const soalMatematikaKasir = [
+            { q: "Seorang pelanggan membeli popok seharga Rp 75.000. Jika ia membayar dengan 2 lembar uang Rp 50.000, berapa kembalian yang benar?", o: ["Rp 35.000", "Rp 25.000", "Rp 15.000", "Rp 10.000"], a: 1, type: "multiple-choice" },
+            { q: "Harga sebuah botol susu adalah Rp 12.000. Jika ada diskon 25%, berapa harga setelah diskon?", o: ["Rp 9.000", "Rp 8.000", "Rp 10.000", "Rp 11.000"], a: 0, type: "multiple-choice" },
+            { q: "Jika total belanjaan adalah Rp 105.000 dan Anda mendapat diskon 10%, berapa total yang harus dibayar?", o: ["Rp 94.500", "Rp 95.000", "Rp 90.000", "Rp 100.000"], a: 0, type: "multiple-choice" },
+            { q: "Seorang pelanggan membeli 2 pak popok seharga Rp 50.000/pak dan 1 botol susu seharga Rp 25.000. Berapa total belanjaannya?", o: ["Rp 75.000", "Rp 125.000", "Rp 100.000", "Rp 150.000"], a: 1, type: "multiple-choice" },
+            { q: "Jika Anda menerima uang tunai Rp 200.000 untuk pembelian sebesar Rp 165.500, berapa kembalian yang harus Anda berikan?", o: ["Rp 35.500", "Rp 34.500", "Rp 45.000", "Rp 35.000"], a: 1, type: "multiple-choice" },
+            { q: "Berapa jam dalam seminggu?", o: ["168 jam", "150 jam", "200 jam", "240 jam"], a: 0, type: "multiple-choice" },
+            { q: "Jika 1 lusin telur berisi 12 butir, berapa butir telur dalam 3 lusin?", o: ["24", "36", "48", "60"], a: 1, type: "multiple-choice" },
+            { q: "Berapa hasil dari 25 x 5?", o: ["100", "115", "125", "150"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda membagi 450 kotak popok ke 9 rak secara merata, berapa kotak popok di setiap rak?", o: ["40 kotak", "50 kotak", "45 kotak", "60 kotak"], a: 1, type: "multiple-choice" },
+            { q: "Total belanjaan adalah Rp 88.000. Jika pelanggan membayar dengan uang Rp 100.000, berapa kembaliannya?", o: ["Rp 12.000", "Rp 18.000", "Rp 22.000", "Rp 10.000"], a: 0, type: "multiple-choice" },
+        ];
+        
+        const soalMatematikaGudang = [
+            { q: "Jika Anda menerima kiriman 150 karton susu, dan setiap karton berisi 12 kotak, berapa total kotak susu yang diterima?", o: ["1800 kotak", "1500 kotak", "1200 kotak", "180 kotak"], a: 0, type: "multiple-choice" },
+            { q: "Anda memiliki 25 dus popok ukuran M dan 30 dus popok ukuran L. Berapa total dus yang harus Anda simpan?", o: ["50", "55", "60", "70"], a: 1, type: "multiple-choice" },
+            { q: "Jika satu palet bisa menampung 40 karton susu, berapa palet yang Anda perlukan untuk 240 karton?", o: ["4 palet", "5 palet", "6 palet", "7 palet"], a: 2, type: "multiple-choice" },
+            { q: "Jika ada 120 dus popok datang, dan setiap dus berisi 4 pak, berapa total pak popok yang harus dicatat?", o: ["480 pak", "30 pak", "124 pak", "400 pak"], a: 0, type: "multiple-choice" },
+            { q: "Terdapat 2 rak, setiap rak berisi 150 botol susu. Jika 20 botol terjual, berapa total botol yang tersisa?", o: ["280", "300", "260", "270"], a: 0, type: "multiple-choice" },
+            { q: "Berapa jam dalam seminggu?", o: ["168 jam", "150 jam", "200 jam", "240 jam"], a: 0, type: "multiple-choice" },
+            { q: "Jika 1 lusin telur berisi 12 butir, berapa butir telur dalam 3 lusin?", o: ["24", "36", "48", "60"], a: 1, type: "multiple-choice" },
+            { q: "Berapa hasil dari 25 x 5?", o: ["100", "115", "125", "150"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda membagi 450 kotak popok ke 9 rak secara merata, berapa kotak popok di setiap rak?", o: ["40 kotak", "50 kotak", "45 kotak", "60 kotak"], a: 1, type: "multiple-choice" },
+            { q: "Jika perbandingan jumlah stok susu UHT dan susu bubuk adalah 3:5, dan total stok ada 400 kotak. Berapa jumlah stok susu UHT?", o: ["150 kotak", "250 kotak", "200 kotak", "300 kotak"], a: 0, type: "multiple-choice" },
+        ];
+
+        const soalMatematikaAdmin = [
+            { q: "Jika harga grosir 1 dus popok adalah Rp 85.000 dan Anda membeli 15 dus, berapa total biaya pembelian?", o: ["Rp 1.275.000", "Rp 1.150.000", "Rp 1.300.000", "Rp 1.250.000"], a: 0, type: "multiple-choice" },
+            { q: "Jika margin keuntungan Asia Mart adalah 20% dan harga jual susu formula adalah Rp 150.000, berapa harga pokoknya?", o: ["Rp 120.000", "Rp 125.000", "Rp 130.000", "Rp 140.000"], a: 1, type: "multiple-choice" },
+            { q: "Jika A = 2B dan C = 3A, maka nilai C adalah...?", o: ["5B", "6B", "3B", "2B"], a: 1, type: "multiple-choice" },
+            { q: "Sebuah mobil menempuh jarak 180 km dalam 3 jam. Berapa kecepatan rata-ratanya dalam km/jam?", o: ["50", "60", "70", "80"], a: 1, type: "multiple-choice" },
+            { q: "Perusahaan mendapatkan laba bersih sebesar Rp 25.000.000. Jika 10% dari laba itu dialokasikan untuk bonus karyawan, berapa jumlah bonusnya?", o: ["Rp 2.000.000", "Rp 2.500.000", "Rp 1.500.000", "Rp 3.000.000"], a: 1, type: "multiple-choice" },
+            { q: "Harga sebuah botol susu adalah Rp 12.000. Jika ada diskon 25%, berapa harga setelah diskon?", o: ["Rp 9.000", "Rp 8.000", "Rp 10.000", "Rp 11.000"], a: 0, type: "multiple-choice" },
+            { q: "Berapa jam dalam seminggu?", o: ["168 jam", "150 jam", "200 jam", "240 jam"], a: 0, type: "multiple-choice" },
+            { q: "Jika 1 lusin telur berisi 12 butir, berapa butir telur dalam 3 lusin?", o: ["24", "36", "48", "60"], a: 1, type: "multiple-choice" },
+            { q: "Jika total belanjaan adalah Rp 105.000 dan Anda mendapat diskon 10%, berapa total yang harus dibayar?", o: ["Rp 94.500", "Rp 95.000", "Rp 90.000", "Rp 100.000"], a: 0, type: "multiple-choice" },
+            { q: "Jika Anda membagi 450 kotak popok ke 9 rak secara merata, berapa kotak popok di setiap rak?", o: ["40 kotak", "50 kotak", "45 kotak", "60 kotak"], a: 1, type: "multiple-choice" },
+        ];
+
+        // --- Bank Soal Logika (disesuaikan per posisi) ---
+        const soalLogikaKasir = [
+            { q: "Jika semua burung bisa terbang dan Elang adalah burung, maka Elang bisa terbang. Pernyataan ini adalah contoh penalaran...", o: ["Deduktif", "Induktif", "Logika verbal", "Analogis"], a: 0, type: "multiple-choice" },
+            { q: "Urutkan proses transaksi di kasir yang paling logis: 1. Memberi kembalian, 2. Menerima pembayaran, 3. Memindai produk, 4. Memberitahu total belanjaan.", o: ["3-4-2-1", "4-3-2-1", "1-2-3-4", "3-2-1-4"], a: 0, type: "multiple-choice" },
+            { q: "Semua susu formula baik untuk bayi. Merek A adalah susu formula. Maka, Merek A baik untuk bayi. Ini adalah contoh penalaran...", o: ["Deduktif", "Induktif", "Abduktif", "Analogis"], a: 0, type: "multiple-choice" },
+            { q: "Jika 'Susu' adalah 4567 dan 'Popok' adalah 8901, maka 'Kopok' adalah...", o: ["4901", "8901", "4967", "8901"], a: 3, type: "multiple-choice" },
+            { q: "Anda memiliki 3 keranjang belanja, setiap keranjang berisi 1 dus susu atau 1 dus popok. Jika keranjang pertama berisi susu, keranjang kedua berisi popok, apa isi keranjang ketiga?", o: ["Susu", "Popok", "Tidak bisa ditentukan", "Campuran"], a: 2, type: "multiple-choice" },
+        ];
+        
+        const soalLogikaGudang = [
+            { q: "Jika Anda memiliki 5 dus susu dan 3 dus popok, dan Anda perlu menyusunnya di 8 rak. Jika setiap rak harus berisi satu dus, berapa banyak cara Anda bisa menyusunnya?", o: ["40320", "56", "10", "6720"], a: 1, type: "multiple-choice" },
+            { q: "Jika 'Gudang' adalah 41235, dan 'Stok' adalah 6789, maka 'Tag' adalah...", o: ["841", "784", "843", "748"], a: 1, type: "multiple-choice" },
+            { q: "Ketika Anda menemukan 3 kemasan popok yang rusak, 1 kemasan susu bocor, dan 5 kemasan makanan bayi yang penyok, apa yang harus Anda laporkan?", o: ["9 kemasan rusak", "3 kemasan popok", "1 kemasan susu", "Semua jenis kerusakan dengan jumlahnya"], a: 3, type: "multiple-choice" },
+            { q: "Seorang pelanggan datang ke gudang untuk mengambil pesanan. Anda tahu dia adalah orang yang tidak bertanggung jawab. Apa yang harus Anda lakukan?", o: ["Langsung memberikan pesanan", "Menolak memberikan pesanan", "Meminta validasi pesanan dan konfirmasi dari atasan", "Meminta imbalan agar Anda mau memberikan pesanan"], a: 2, type: "multiple-choice" },
+            { q: "Urutkan proses penataan barang dari gudang ke rak pajangan yang paling logis: 1. Memeriksa tanggal kedaluwarsa, 2. Mencatat barang yang dipindahkan, 3. Memindahkan barang dari gudang, 4. Menempatkan barang di rak pajangan.", o: ["3-1-2-4", "1-3-4-2", "3-4-1-2", "2-1-4-3"], a: 0, type: "multiple-choice" },
+        ];
+
+        const soalLogikaAdmin = [
+            { q: "Jika 'Admin' adalah 12345, dan 'Data' adalah 6789, maka 'Dina' adalah...", o: ["6341", "6431", "6143", "6314"], a: 0, type: "multiple-choice" },
+            { q: "Anda memiliki 3 dokumen, satu adalah laporan penjualan, satu adalah daftar inventaris, dan satu adalah absensi karyawan. Anda perlu menyatukan ketiga dokumen ini ke dalam satu file. Apa urutan yang paling logis?", o: ["Laporan penjualan, inventaris, absensi", "Absensi, laporan penjualan, inventaris", "Absensi, inventaris, laporan penjualan", "Tidak ada urutan khusus"], a: 2, type: "multiple-choice" },
+            { q: "Jika laporan keuangan bulan April menunjukkan angka yang tidak konsisten dengan bulan-bulan sebelumnya, apa yang harus Anda lakukan?", o: ["Mengabaikan perbedaan tersebut", "Menyesuaikan angka agar terlihat normal", "Melakukan audit internal untuk mencari penyebabnya", "Langsung menyalahkan staf lain"], a: 2, type: "multiple-choice" },
+            { q: "Ketika Anda menerima email dari vendor yang meminta Anda membayar tagihan di luar prosedur, apa yang harus Anda lakukan?", o: ["Langsung membayar", "Mengabaikan email tersebut", "Memverifikasi keaslian email dan prosedur pembayaran dengan atasan", "Meminta vendor mengirim ulang email"], a: 2, type: "multiple-choice" },
+            { q: "Seorang rekan kerja meminjam laptop kantor untuk pekerjaan pribadi. Apa yang paling tepat Anda lakukan?", o: ["Membiarkannya saja", "Mencatat penggunaan tersebut untuk laporan", "Menegur rekan kerja tersebut", "Melaporkan kepada atasan"], a: 3, type: "multiple-choice" },
+        ];
+
+        // --- Bank Soal Kejujuran (disesuaikan per posisi) ---
+        const soalKejujuranKasir = [
+            { q: "Seorang pelanggan membayar dengan uang tunai, dan Anda kelebihan memberikan kembalian. Sikap yang paling benar adalah...", o: ["Berharap pelanggan tidak sadar", "Langsung memanggil pelanggan dan memberikan kembalian yang benar", "Menunggu pelanggan sadar sendiri", "Menyimpan kelebihan uang tersebut"], a: 1, type: "multiple-choice" },
+            { q: "Anda menemukan uang tunai yang bukan milik Anda di dalam toko, apa tindakan yang paling tepat?", o: ["Menyimpannya untuk diri sendiri", "Menyerahkannya kepada atasan atau manajer", "Menanyakan kepada setiap pelanggan", "Mengabaikannya"], a: 1, type: "multiple-choice" },
+            { q: "Anda melihat rekan kerja Anda mengambil sebotol susu dari rak tanpa membayarnya. Apa yang akan Anda lakukan?", o: ["Mengabaikannya karena itu bukan urusan Anda", "Menegur rekan kerja Anda secara langsung di depan pelanggan", "Melaporkan kejadian tersebut kepada atasan secara pribadi", "Menutupi perbuatannya agar ia tidak mendapat masalah"], a: 2, type: "multiple-choice" },
+            { q: "Bagaimana sikap Anda jika ada pelanggan yang mencoba membayar dengan uang palsu?", o: ["Menolak uangnya secara kasar", "Menerima uangnya dan pura-pura tidak tahu", "Melapor kepada atasan dan mengikuti prosedur yang berlaku", "Mengambil uangnya dan menukarnya dengan uang Anda sendiri"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda melakukan kesalahan dalam menghitung stok dan hal tersebut akan membuat Anda dimarahi oleh atasan, apa yang akan Anda lakukan?", o: ["Memalsukan laporan agar tidak terlihat salah", "Mengakui kesalahan dan menjelaskan penyebabnya", "Menyalahkan orang lain", "Mencoba memperbaikinya sendiri tanpa memberitahu siapa pun"], a: 1, type: "multiple-choice" },
+        ];
+
+        const soalKejujuranGudang = [
+            { q: "Anda menemukan produk yang rusak saat melakukan pengecekan stok. Anda tahu jika Anda melapor, Anda akan dianggap tidak teliti. Apa yang Anda lakukan?", o: ["Menyembunyikan produk tersebut", "Menjualnya dengan harga diskon", "Membuangnya ke tempat sampah", "Melaporkan kondisi produk kepada atasan dengan jujur"], a: 3, type: "multiple-choice" },
+            { q: "Seorang rekan kerja menawarkan imbalan agar Anda mengubah data stok di sistem untuk menutupi kesalahan. Apa yang akan Anda lakukan?", o: ["Menerima imbalan dan mengubah data", "Menolak tawaran tersebut dan melaporkannya kepada atasan", "Mengubah data tetapi menolak imbalan", "Mengubah data dan tidak memberitahu siapa pun"], a: 1, type: "multiple-choice" },
+            { q: "Bagaimana sikap Anda jika ada pesanan produk yang tidak sesuai jumlahnya dengan surat jalan?", o: ["Menerima saja dan tidak mempermasalahkan", "Mengabaikannya", "Langsung menandatangani surat jalan tanpa mengecek", "Melakukan pengecekan ulang dan melaporkan ketidaksesuaiannya"], a: 3, type: "multiple-choice" },
+            { q: "Anda tidak sengaja menjatuhkan dan merusak satu dus susu saat memindahkannya. Apa tindakan yang tepat?", o: ["Mencoba memperbaikinya dan berharap tidak ada yang tahu", "Menyalahkan rekan kerja lain", "Mengakui kesalahan dan segera melaporkannya ke atasan", "Menyembunyikan dus yang rusak"], a: 2, type: "multiple-choice" },
+            { q: "Jika ada kelebihan uang saat setoran ke atasan, apa yang akan Anda lakukan?", o: ["Menyimpan kelebihan uang tersebut", "Mengakuinya dan menyerahkan uang tersebut", "Menganggap itu rejeki Anda", "Memberitahu rekan kerja Anda"], a: 1, type: "multiple-choice" }
+        ];
+
+        const soalKejujuranAdmin = [
+            { q: "Anda tidak sengaja menghapus file penting. Apa yang seharusnya Anda lakukan?", o: ["Berusaha menyembunyikan kesalahan", "Mengakui kesalahan dan segera meminta bantuan teknis untuk memulihkan file", "Menyalahkan orang lain", "Mencoba membuat file baru dengan data yang asal-asalan"], a: 1, type: "multiple-choice" },
+            { q: "Seorang atasan meminta Anda untuk mengubah laporan keuangan agar perusahaan terlihat lebih menguntungkan. Apa yang akan Anda lakukan?", o: ["Melakukan apa yang diperintahkan atasan", "Menolak dan menjelaskan bahwa itu melanggar etika", "Mengubah laporan tetapi meminta imbalan", "Mengubah sebagian kecil saja"], a: 1, type: "multiple-choice" },
+            { q: "Anda menemukan kesalahan pada tagihan supplier yang membuat perusahaan harus membayar lebih. Apa yang akan Anda lakukan?", o: ["Membayar sesuai tagihan", "Mengabaikannya", "Melaporkan kesalahan tersebut dan meminta tagihan yang benar", "Mengubah sendiri jumlah tagihan tanpa konfirmasi"], a: 2, type: "multiple-choice" },
+            { q: "Anda memiliki akses ke informasi gaji karyawan lain. Apa yang harus Anda lakukan?", o: ["Menyebarkan informasi tersebut kepada teman-teman", "Menyimpan informasi tersebut untuk diri sendiri", "Menjaga kerahasiaan informasi tersebut sesuai kebijakan perusahaan", "Menggunakan informasi tersebut untuk keuntungan pribadi"], a: 2, type: "multiple-choice" },
+            { q: "Seorang rekan kerja meminta Anda untuk mencetak dokumen pribadinya menggunakan fasilitas kantor. Apa yang akan Anda lakukan?", o: ["Mengizinkannya", "Menolak dengan sopan dan menjelaskan kebijakan perusahaan", "Mengizinkan tetapi meminta imbalan", "Mencetaknya tanpa sepengetahuan atasan"], a: 1, type: "multiple-choice" },
+        ];
+        
+        // --- Bank Soal Relevan Pekerjaan (disesuaikan per posisi) ---
+        const soalPekerjaanKasir = [
+            { q: "Fungsi dari scanner barcode di kasir adalah untuk?", o: ["Mencetak struk", "Menghitung uang kembalian", "Membaca kode produk dan harga", "Merekam suara pelanggan"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda menerima keluhan dari pelanggan bahwa produk susu yang dibeli sudah kedaluwarsa, apa yang harus Anda lakukan?", o: ["Menyalahkan pelanggan", "Mengabaikan keluhan", "Mengganti produk dan meminta maaf dengan ramah", "Menawarkan diskon untuk pembelian selanjutnya"], a: 2, type: "multiple-choice" },
+            { q: "Kombinasi tombol 'Ctrl + P' pada aplikasi Microsoft Word berfungsi untuk?", o: ["Menyimpan", "Mencetak", "Menyalin", "Memotong"], a: 1, type: "multiple-choice" },
+            { q: "Apa fungsi dari tombol 'Enter' pada keyboard?", o: ["Menghapus teks", "Mencetak dokumen", "Membuat baris baru", "Memotong teks"], a: 2, type: "multiple-choice" },
+            { q: "Seorang pelanggan mengembalikan popok yang sudah dibuka dan ingin uangnya kembali. Apa kebijakan yang tepat?", o: ["Menolak pengembalian", "Menerima pengembalian dan memberikan uang kembali", "Menjelaskan kebijakan toko bahwa barang yang sudah dibuka tidak bisa dikembalikan", "Mengganti dengan produk baru"], a: 2, type: "multiple-choice" },
+            { q: "Apa yang harus Anda lakukan jika ada kesalahan harga di sistem kasir?", o: ["Tetap menjual dengan harga salah", "Memperbaiki harga manual dan melaporkan ke atasan", "Memberitahu pelanggan bahwa harga sudah benar", "Menyuruh pelanggan membayar sesuai harga yang tampil di layar"], a: 1, type: "multiple-choice" },
+            { q: "Jika seorang pelanggan membayar menggunakan kartu kredit, apa yang harus Anda lakukan setelah transaksi selesai?", o: ["Meminta PIN", "Meminta tanda tangan pelanggan di struk", "Menyerahkan kartu kredit dan struk kepada pelanggan", "Mencatat nomor kartu"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda menemukan barang di dekat kasir yang jatuh dari keranjang pelanggan, apa yang seharusnya Anda lakukan?", o: ["Menyimpannya di bawah meja", "Menyimpannya di tas Anda", "Mengembalikan barang tersebut ke tempatnya atau ke gudang", "Membiarkannya di lantai"], a: 2, type: "multiple-choice" },
+            { q: "Bagaimana cara Anda menanggapi pelanggan yang marah?", o: ["Membantah pelanggan", "Mengabaikannya", "Mendengarkan keluhannya dengan tenang dan menawarkan solusi", "Ikut marah pada pelanggan"], a: 2, type: "multiple-choice" },
+            { q: "Ketika ada antrean panjang di kasir, apa prioritas utama Anda?", o: ["Mengobrol dengan rekan kerja", "Mencatat setiap transaksi dengan sangat lambat", "Melayani pelanggan dengan cepat dan akurat", "Menggunakan telepon seluler"], a: 2, type: "multiple-choice" },
+        ];
+        
+        const soalPekerjaanGudang = [
+            { q: "Apa metode penataan barang yang paling baik untuk produk dengan masa kedaluwarsa, seperti susu dan makanan bayi?", o: ["LIFO (Last In, First Out)", "FIFO (First In, First Out)", "FEFO (First Expired, First Out)", "LIFO (Last Expired, First Out)"], a: 2, type: "multiple-choice" },
+            { q: "Tugas utama staf gudang Asia Mart adalah...", o: ["Melayani pelanggan", "Menjaga kebersihan toko", "Memastikan ketersediaan dan penataan barang", "Mengelola keuangan"], a: 2, type: "multiple-choice" },
+            { q: "Suhu ideal untuk penyimpanan produk susu cair di gudang adalah...", o: ["Suhu ruangan", "Suhu beku", "Suhu dingin/chiller", "Suhu panas"], a: 2, type: "multiple-choice" },
+            { q: "Apa yang harus Anda cek pertama kali saat menerima kiriman barang seperti susu formula?", o: ["Jumlah barang dan beratnya", "Kondisi kemasan dan tanggal kedaluwarsa", "Warna dan bentuk produk", "Nama kurir yang mengantar"], a: 1, type: "multiple-choice" },
+            { q: "Dalam manajemen inventaris, 'stock opname' adalah proses untuk...", o: ["Memesan barang baru", "Mencatat penjualan harian", "Menghitung stok fisik yang ada di gudang", "Mengatur layout gudang"], a: 2, type: "multiple-choice" },
+            { q: "Ketika Anda menemukan produk susu yang kemasannya rusak, apa langkah yang harus Anda ambil?", o: ["Tetap meletakkannya di rak", "Membuangnya ke tempat sampah", "Menjualnya dengan harga diskon", "Memisahkan dan melaporkannya kepada supervisor"], a: 3, type: "multiple-choice" },
+            { q: "Proses 'FIFO' (First In, First Out) dalam penataan barang berarti...", o: ["Barang terakhir masuk, pertama keluar", "Barang pertama masuk, pertama keluar", "Barang dengan harga tertinggi, pertama keluar", "Barang terakhir masuk, terakhir keluar"], a: 1, type: "multiple-choice" },
+            { q: "Apa yang dimaksud dengan 'label expired date' pada kemasan produk?", o: ["Tanggal produksi", "Tanggal kadaluarsa", "Tanggal pengiriman", "Tanggal pemesanan"], a: 1, type: "multiple-choice" },
+            { q: "Fungsi utama dari 'picking list' dalam pekerjaan gudang adalah...", o: ["Daftar barang yang harus dibeli", "Daftar barang yang harus diambil dari rak untuk pesanan", "Daftar absensi karyawan", "Daftar harga produk"], a: 1, type: "multiple-choice" },
+            { q: "Apa yang harus Anda lakukan jika ada tumpahan susu di area gudang?", o: ["Membiarkannya hingga akhir hari", "Membersihkannya nanti saat ada waktu luang", "Langsung membersihkannya untuk mencegah kecelakaan", "Menyuruh orang lain untuk membersihkan"], a: 2, type: "multiple-choice" },
+        ];
+
+        const soalPekerjaanAdmin = [
+            { q: "Apa nama aplikasi di Microsoft Office yang digunakan untuk mengolah data inventaris, penjualan, dan laporan keuangan dalam bentuk tabel?", o: ["Microsoft Word", "Microsoft PowerPoint", "Microsoft Excel", "Microsoft Access"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda diminta membuat laporan bulanan stok susu dan popok, fitur Excel apa yang paling efisien untuk mencari data produk berdasarkan kode?", o: ["COUNTIF", "SUMIF", "VLOOKUP", "AVERAGE"], a: 2, type: "multiple-choice" },
+            { q: "Sebuah email dari supplier berisi daftar harga baru. Apa yang harus Anda lakukan pertama kali?", o: ["Menghapus email tersebut", "Langsung update harga di sistem tanpa verifikasi", "Memvalidasi data dan mendapatkan persetujuan atasan sebelum memperbarui sistem", "Meneruskan email ke semua staf"], a: 2, type: "multiple-choice" },
+            { q: "Anda memiliki tugas untuk menyimpan file laporan agar bisa diakses oleh tim gudang dan kasir. Layanan apa yang paling cocok?", o: ["Flashdisk", "Hard Disk Eksternal", "Cloud Storage (Google Drive, Dropbox)", "Server lokal"], a: 2, type: "multiple-choice" },
+            { q: "Jika Anda menemukan data penjualan yang tidak sesuai dengan laporan keuangan, apa langkah pertama yang harus Anda ambil?", o: ["Mengabaikannya", "Langsung mengubah data agar cocok", "Melaporkan anomali tersebut kepada manajer keuangan untuk diselidiki", "Menyalahkan staf lain"], a: 2, type: "multiple-choice" },
+            { q: "Apa fungsi utama dari surat keluar dalam administrasi kantor?", o: ["Sebagai arsip pribadi", "Untuk mencatat pengeluaran keuangan", "Sebagai bukti komunikasi resmi kepada pihak eksternal", "Sebagai laporan harian"], a: 2, type: "multiple-choice" },
+            { q: "Apa yang dimaksud dengan 'filling system'?", o: ["Sistem pembayaran gaji", "Sistem pengarsipan dokumen", "Sistem penjualan", "Sistem inventaris"], a: 1, type: "multiple-choice" },
+            { q: "Laporan bulanan yang dibuat oleh staf admin biasanya mencakup?", o: ["Daftar menu makan siang", "Data absensi, laporan keuangan, dan aktivitas harian", "Jadwal liburan", "Rencana kegiatan sosial"], a: 1, type: "multiple-choice" },
+            { q: "Apa yang dimaksud dengan 'deadline' dalam konteks pekerjaan admin?", o: ["Batas waktu untuk menyelesaikan tugas", "Hari gajian", "Jadwal istirahat", "Batas minimum usia karyawan"], a: 0, type: "multiple-choice" },
+            { q: "Jika Anda tidak sengaja menghapus file penting, apa yang seharusnya Anda lakukan?", o: ["Berusaha menyembunyikan kesalahan", "Mengakui kesalahan dan segera meminta bantuan teknis untuk memulihkan file", "Menyalahkan orang lain", "Mencoba membuat file baru dengan data yang asal-asalan"], a: 1, type: "multiple-choice" },
+        ];
+        
+        // Soal Bonus Khusus Gudang
+        const soalBonusGudang = {
+            q: "Apakah Anda bisa mengoperasikan sepeda motor kopling untuk keperluan alokasi stok?",
+            o: ["Ya", "Tidak"],
+            a: null, // Ini tidak dinilai, jadi tidak ada jawaban benar yang spesifik
+            type: "bonus-yes-no"
+        };
+
+        // Variabel global untuk state aplikasi
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timer;
+        const totalTime = 30 * 60; // 30 menit dalam detik
+        let remainingTime = totalTime;
+        let userData = {};
+        
+        // =========================================================
+        // Fungsi Navigasi Halaman
+        // =========================================================
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active-page');
+            });
+            document.getElementById(pageId).classList.add('active-page');
+        }
+
+        // =========================================================
+        // Logika Halaman Formulir
+        // =========================================================
+        function validateAndStartQuiz() {
+            const namaLengkap = document.getElementById('namaLengkap').value;
+            const noHp = document.getElementById('noHp').value;
+            const tanggalLahir = document.getElementById('tanggalLahir').value;
+            const umur = document.getElementById('umur').value;
+            const posisi = document.getElementById('posisi').value;
+            const gaji = document.getElementById('gaji').value;
+
+            if (namaLengkap && noHp && tanggalLahir && posisi && gaji) {
+                userData = {
+                    namaLengkap,
+                    noHp,
+                    tanggalLahir,
+                    umur,
+                    posisi,
+                    gaji
+                };
+
+                document.getElementById('testTitle').textContent = `TES REKRUTMEN STAFF ${posisi.toUpperCase()}`;
+                showPage('introPage');
+            } else {
+                alert('Silakan isi semua data yang wajib.');
+            }
+        }
+
+        const tanggalLahirInput = document.getElementById('tanggalLahir');
+        const umurInput = document.getElementById('umur');
+        tanggalLahirInput.addEventListener('change', function() {
+            const birthDate = new Date(this.value);
+            if (birthDate && !isNaN(birthDate)) {
+                const today = new Date();
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDifference = today.getMonth() - birthDate.getMonth();
+                if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                umurInput.value = age >= 0 ? `${age} tahun` : '';
+            } else {
+                umurInput.value = '';
+            }
+        });
+
+        const noHpInput = document.getElementById('noHp');
+        noHpInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        const gajiInput = document.getElementById('gaji');
+        gajiInput.addEventListener('input', function() {
+            const cleanValue = this.value.replace(/[^0-9]/g, '');
+            const formattedValue = new Intl.NumberFormat('id-ID').format(Number(cleanValue));
+            this.value = formattedValue;
+        });
+
+        // =========================================================
+        // Logika Halaman Tes (Quiz)
+        // =========================================================
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startQuiz() {
+            const posisi = userData.posisi;
+            
+            let soalMatematika, soalLogika, soalKejujuran, soalPekerjaan;
+
+            if (posisi === 'gudang') {
+                soalMatematika = [...soalMatematikaGudang];
+                soalLogika = [...soalLogikaGudang];
+                soalKejujuran = [...soalKejujuranGudang];
+                soalPekerjaan = [...soalPekerjaanGudang];
+            } else if (posisi === 'kasir') {
+                soalMatematika = [...soalMatematikaKasir];
+                soalLogika = [...soalLogikaKasir];
+                soalKejujuran = [...soalKejujuranKasir];
+                soalPekerjaan = [...soalPekerjaanKasir];
+            } else if (posisi === 'admin') {
+                soalMatematika = [...soalMatematikaAdmin];
+                soalLogika = [...soalLogikaAdmin];
+                soalKejujuran = [...soalKejujuranAdmin];
+                soalPekerjaan = [...soalPekerjaanAdmin];
+            }
+            
+            shuffleArray(soalMatematika);
+            shuffleArray(soalLogika);
+            shuffleArray(soalKejujuran);
+            shuffleArray(soalPekerjaan);
+
+            questions = [
+                ...soalMatematika.slice(0, 10),
+                ...soalLogika.slice(0, 5),
+                ...soalKejujuran.slice(0, 5),
+                ...soalPekerjaan.slice(0, 10)
+            ];
+
+            // Acak semua soal agar tidak berurutan
+            shuffleArray(questions);
+
+            // Tambahkan soal bonus khusus untuk posisi gudang
+            if (posisi === 'gudang') {
+                questions.push(soalBonusGudang);
+            }
+
+            // Acak pilihan jawaban untuk setiap soal
+            questions.forEach(q => {
+                // Hanya acak jika soal memiliki properti 'a' (jawaban benar)
+                if (q.hasOwnProperty('a') && q.a !== null) {
+                    const originalOptions = q.o.map((text, index) => ({ text, originalIndex: index }));
+                    shuffleArray(originalOptions);
+                    q.o = originalOptions.map(option => option.text);
+                    q.a = originalOptions.findIndex(option => option.originalIndex === q.a);
+                }
+            });
+
+            userAnswers = Array(questions.length).fill(null);
+            remainingTime = totalTime;
+
+            showPage('quizPage');
+            displayQuestion(0);
+            startTimer();
+        }
+
+        function displayQuestion(index) {
+            const questionNumber = document.getElementById('questionNumber');
+            const questionText = document.getElementById('questionText');
+            const optionsList = document.getElementById('optionsList');
+            
+            questionNumber.textContent = `Soal ${index + 1} dari ${questions.length}`;
+            questionText.textContent = questions[index].q;
+            optionsList.innerHTML = '';
+
+            questions[index].o.forEach((option, i) => {
+                const li = document.createElement('li');
+                li.textContent = option;
+                li.onclick = () => selectAnswer(i);
+                if (userAnswers[index] === i) {
+                    li.classList.add('selected');
+                }
+                optionsList.appendChild(li);
+            });
+            updateNavigationButtons();
+            checkCompletion();
+        }
+
+        function selectAnswer(answerIndex) {
+            userAnswers[currentQuestionIndex] = answerIndex;
+            displayQuestion(currentQuestionIndex);
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('prevButton').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextButton').disabled = currentQuestionIndex === questions.length - 1;
+        }
+        
+        function checkCompletion() {
+            const isCompleted = userAnswers.every(answer => answer !== null);
+            document.getElementById('finishButton').style.display = isCompleted ? 'block' : 'none';
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+            }
+        }
+        
+        function finishQuiz() {
+            const unfinishedQuestions = [];
+            userAnswers.forEach((answer, index) => {
+                if (answer === null) {
+                    unfinishedQuestions.push(index + 1);
+                }
+            });
+
+            if (unfinishedQuestions.length > 0) {
+                showModal(unfinishedQuestions);
+            } else {
+                calculateScoreAndShowResult();
+            }
+        }
+
+        function calculateScoreAndShowResult() {
+            clearInterval(timer);
+            let correctCount = 0;
+            let totalQuestionsForScore = 0;
+            userAnswers.forEach((answer, index) => {
+                // Perhitungan nilai hanya untuk soal dengan properti 'a' (jawaban benar) yang bukan bonus
+                if (questions[index].hasOwnProperty('a') && questions[index].type !== 'bonus-yes-no') {
+                    totalQuestionsForScore++;
+                    if (answer !== null && answer === questions[index].a) {
+                        correctCount++;
+                    }
+                }
+            });
+            
+            // Tampilkan data staff
+            document.getElementById('resultNamaLengkap').textContent = userData.namaLengkap;
+            document.getElementById('resultNoHp').textContent = userData.noHp;
+            document.getElementById('resultTanggalLahir').textContent = userData.tanggalLahir;
+            document.getElementById('resultUmur').textContent = userData.umur;
+            document.getElementById('resultPosisi').textContent = userData.posisi.toUpperCase();
+            document.getElementById('resultGaji').textContent = `Rp ${userData.gaji}`;
+
+            // Tampilkan nilai
+            document.getElementById('correctAnswers').textContent = correctCount;
+            document.getElementById('totalQuestions').textContent = totalQuestionsForScore;
+            document.getElementById('finalScore').textContent = `${(correctCount / totalQuestionsForScore * 100).toFixed(2)} %`;
+            
+            // Tampilkan jawaban untuk soal bonus jika posisinya gudang
+            if(userData.posisi === 'gudang') {
+                const bonusQuestionIndex = questions.findIndex(q => q.type === 'bonus-yes-no');
+                if(bonusQuestionIndex !== -1 && userAnswers[bonusQuestionIndex] !== null) {
+                    const skillGudang = document.getElementById('skillGudang');
+                    const bonusAnswerText = questions[bonusQuestionIndex].o[userAnswers[bonusQuestionIndex]];
+                    skillGudang.textContent = `Bisa mengoperasikan motor kopling: ${bonusAnswerText}`;
+                    skillGudang.style.display = 'block';
+                }
+            }
+
+            showPage('resultPage');
+        }
+
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            timer = setInterval(() => {
+                remainingTime--;
+                const minutes = Math.floor(remainingTime / 60);
+                const seconds = remainingTime % 60;
+                timerElement.textContent = `Waktu: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                if (remainingTime <= 0) {
+                    clearInterval(timer);
+                    calculateScoreAndShowResult();
+                }
+            }, 1000);
+        }
+
+        // =========================================================
+        // Logika Modal Notifikasi
+        // =========================================================
+        const modal = document.getElementById('unfinishedModal');
+        const unfinishedList = document.getElementById('unfinishedList');
+        
+        function showModal(unfinishedQuestions) {
+            unfinishedList.innerHTML = '';
+            unfinishedQuestions.forEach(qNumber => {
+                const li = document.createElement('li');
+                li.textContent = qNumber;
+                li.onclick = () => {
+                    closeModal();
+                    currentQuestionIndex = qNumber - 1;
+                    displayQuestion(currentQuestionIndex);
+                };
+                unfinishedList.appendChild(li);
+            });
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Tampilkan halaman awal saat pertama kali dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            setGreeting();
+            showPage('welcomePage');
+        });
+    </script>
+</body>
+</html>
